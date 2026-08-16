@@ -39,6 +39,7 @@
     "stop": "office-addin-debugging stop manifests/manifest.dev.xml && node scripts/kill-port.mjs",
     "dev:start": "node scripts/start-dev-server.mjs",
     "dev:stop": "node scripts/kill-port.mjs",
+    "dev:claude": "node scripts/dev-claude.mjs",
     "extensions:samples": "node scripts/generate-extension-samples.mjs",
     "sideload:share:setup": "powershell -ExecutionPolicy Bypass -File ./scripts/sideload/setup-local-share.ps1",
     "sideload:share:trust": "powershell -ExecutionPolicy Bypass -File ./scripts/sideload/trust-local-share.ps1",
@@ -80,6 +81,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.233",
     "@github/copilot": "^1.0.60",
     "@github/copilot-sdk": "^1.0.0",
     "@radix-ui/react-collapsible": "^1.1.13",

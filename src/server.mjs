@@ -18,10 +18,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { setupCopilotProxy, checkCopilotHealth } from './copilotProxy.mjs';
-import { ensureOfficeCliPlugins } from './plugins/cliPluginBootstrap.mjs';
-import { getCliSlashItems } from './plugins/cliSlashItems.mjs';
-import { getCliMcpServers } from './plugins/cliMcpServers.mjs';
+import {
+  setupCopilotProxy,
+  checkCopilotHealth,
+  ensureOfficeCliPlugins,
+  getCliSlashItems,
+  getCliMcpServers,
+} from './proxyBackend.mjs';
 import {
   getBrowseRoots,
   isAllowedOrigin,
