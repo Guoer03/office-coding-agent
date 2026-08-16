@@ -9,7 +9,7 @@ export const chartConfigs: readonly ToolConfig[] = [
   {
     name: 'chart',
     description:
-      'Manage charts. Use action "list" to list charts on a sheet, "create" to make a new chart, "delete" to remove one, or "configure" to update title/type/data/position/legend of an existing chart.',
+      'Manage charts. Use action "list" to list charts on a sheet, "create" to make a new chart, "delete" to remove one, or "configure" to update title/type/data/position/legend/DATA LABELS of an existing chart. To show data labels, use action "configure" with dataLabelsVisible=true (and optionally dataLabelsPosition / dataLabelsNumberFormat).',
     params: {
       action: {
         type: 'string',
@@ -70,6 +70,41 @@ export const chartConfigs: readonly ToolConfig[] = [
         required: false,
         description: 'Legend position.',
         enum: ['Top', 'Bottom', 'Left', 'Right', 'Corner'],
+      },
+      // data labels (configure action)
+      dataLabelsVisible: {
+        type: 'boolean',
+        required: false,
+        description:
+          'Show/hide data labels on the chart (configure action). Use true to display value labels on each point.',
+      },
+      dataLabelsPosition: {
+        type: 'string',
+        required: false,
+        description: 'Data label position (configure action). BestFit is a good default.',
+        enum: [
+          'BestFit',
+          'Center',
+          'InsideBase',
+          'InsideEnd',
+          'OutsideEnd',
+          'Left',
+          'Right',
+          'Top',
+          'Bottom',
+          'None',
+        ],
+      },
+      dataLabelsNumberFormat: {
+        type: 'string',
+        required: false,
+        description:
+          'Number format for data labels, e.g. "0.0" or "#,##0" or "0%" (configure action).',
+      },
+      dataLabelsSeparator: {
+        type: 'string',
+        required: false,
+        description: 'Separator between multiple values in a data label (configure action).',
       },
       sheetName: { type: 'string', required: false, description: 'Optional worksheet name.' },
     },
@@ -142,6 +177,21 @@ export const chartConfigs: readonly ToolConfig[] = [
       if (args.legendVisible !== undefined) chart.legend.visible = args.legendVisible as boolean;
       if (args.legendPosition !== undefined)
         chart.legend.position = args.legendPosition as Excel.ChartLegendPosition;
+
+      // Data labels. There is no single "visible" toggle on ChartDataLabels;
+      // showing value labels = showValue=true. position/format/separator refine.
+      if (args.dataLabelsVisible !== undefined) {
+        chart.dataLabels.showValue = args.dataLabelsVisible as boolean;
+      }
+      if (args.dataLabelsPosition !== undefined) {
+        chart.dataLabels.position = args.dataLabelsPosition as Excel.ChartDataLabelPosition;
+      }
+      if (args.dataLabelsNumberFormat !== undefined) {
+        chart.dataLabels.numberFormat = args.dataLabelsNumberFormat as string;
+      }
+      if (args.dataLabelsSeparator !== undefined) {
+        chart.dataLabels.separator = args.dataLabelsSeparator as string;
+      }
 
       chart.load(['name', 'chartType', 'left', 'top', 'width', 'height']);
       await context.sync();

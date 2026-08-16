@@ -40,6 +40,7 @@
     "dev:start": "node scripts/start-dev-server.mjs",
     "dev:stop": "node scripts/kill-port.mjs",
     "dev:claude": "node scripts/dev-claude.mjs",
+    "start:dev:claude": "node scripts/start-dev-claude.mjs",
     "extensions:samples": "node scripts/generate-extension-samples.mjs",
     "sideload:share:setup": "powershell -ExecutionPolicy Bypass -File ./scripts/sideload/setup-local-share.ps1",
     "sideload:share:trust": "powershell -ExecutionPolicy Bypass -File ./scripts/sideload/trust-local-share.ps1",

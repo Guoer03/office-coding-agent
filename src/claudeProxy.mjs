@@ -89,12 +89,16 @@ function listKnownModels() {
 // (see src/tools/codegen/types.ts). Translate to the ZodRawShape the
 // Claude Agent SDK's `tool()` helper expects.
 
-function paramDefToZod(def) {
-  if (!def) return z.unknown();
+// Convert the project's JSON Schema (built by codegen buildJsonSchema from
+// ToolConfig.params: { type:'object', properties:{...}, required:[...] }) into
+// the ZodRawShape the Claude Agent SDK's tool() expects. Each property is
+// { type, description?, enum?, items? }.
+function jsonSchemaPropToZod(prop) {
+  if (!prop || typeof prop !== 'object') return z.unknown();
   let s;
-  switch (def.type) {
+  switch (prop.type) {
     case 'string':
-      s = def.enum && def.enum.length ? z.enum(def.enum) : z.string();
+      s = Array.isArray(prop.enum) && prop.enum.length ? z.enum(prop.enum) : z.string();
       break;
     case 'number':
       s = z.number();
@@ -102,29 +106,36 @@ function paramDefToZod(def) {
     case 'boolean':
       s = z.boolean();
       break;
-    case 'number[]':
-      s = z.array(z.number());
+    case 'array': {
+      const items = prop.items || {};
+      if (items.type === 'number') s = z.array(z.number());
+      else if (items.type === 'string') s = z.array(z.string());
+      else if (items.type === 'array') {
+        const inner = items.items || {};
+        if (Array.isArray(inner.anyOf))
+          s = z.array(z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])));
+        else if (inner.type === 'string') s = z.array(z.array(z.string()));
+        else s = z.array(z.array(z.unknown()));
+      } else {
+        s = z.array(z.unknown());
+      }
       break;
-    case 'string[]':
-      s = z.array(z.string());
-      break;
-    case 'string[][]':
-      s = z.array(z.array(z.string()));
-      break;
-    case 'any[][]':
-      s = z.array(z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])));
-      break;
+    }
     default:
       s = z.unknown();
   }
-  const required = def.required !== false && def.default === undefined;
-  return required ? s : s.optional();
+  if (typeof prop.description === 'string') s = s.describe(prop.description);
+  return s;
 }
 
-function paramsToZodShape(params) {
+function paramsToZodShape(parameters) {
+  const props = (parameters && parameters.properties) || {};
+  const required = new Set((parameters && parameters.required) || []);
   const shape = {};
-  for (const [key, def] of Object.entries(params || {})) {
-    shape[key] = paramDefToZod(def);
+  for (const [key, prop] of Object.entries(props)) {
+    let s = jsonSchemaPropToZod(prop);
+    if (!required.has(key)) s = s.optional();
+    shape[key] = s;
   }
   return shape;
 }
